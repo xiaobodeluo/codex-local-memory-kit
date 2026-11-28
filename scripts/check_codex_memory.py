@@ -7,8 +7,12 @@ import argparse
 import json
 import sqlite3
 import sys
-import tomllib
 from pathlib import Path
+
+try:
+    from .toml_compat import loads as load_toml
+except ImportError:
+    from toml_compat import loads as load_toml
 
 
 def database_summary(path: Path) -> dict:
@@ -50,7 +54,7 @@ def database_summary(path: Path) -> dict:
 
 
 def inspect(config_path: Path) -> tuple[dict, bool]:
-    config = tomllib.loads(config_path.read_text(encoding="utf-8"))
+    config = load_toml(config_path.read_text(encoding="utf-8"))
     memories = config.get("memories", {})
     features = config.get("features", {})
     root = config_path.parent / "memories"
@@ -105,7 +109,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         result, ok = inspect(args.config.expanduser().resolve())
-    except (OSError, ValueError, tomllib.TOMLDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

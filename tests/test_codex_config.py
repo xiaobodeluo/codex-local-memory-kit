@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from scripts.install_codex_memory import GUIDANCE_END, GUIDANCE_START, install
+from scripts.toml_compat import _loads_fallback
 
 
 class CodexMemoryInstallerTests(unittest.TestCase):
@@ -78,6 +79,26 @@ model_provider = "gateway"
             result = install(path, None, None, True)
             self.assertTrue(result["changed"])
             self.assertEqual(path.read_text(encoding="utf-8"), original)
+
+    def test_python_310_fallback_reads_relevant_config(self) -> None:
+        parsed = _loads_fallback(
+            """model = "deepseek-flash"
+model_provider = "deepseek"
+
+[features]
+memories = true
+
+[memories]
+extract_model = "deepseek-flash"
+consolidation_model = 'deepseek-flash'
+min_rate_limit_remaining_percent = 0
+"""
+        )
+        self.assertEqual(parsed["model"], "deepseek-flash")
+        self.assertEqual(parsed["model_provider"], "deepseek")
+        self.assertTrue(parsed["features"]["memories"])
+        self.assertEqual(parsed["memories"]["consolidation_model"], "deepseek-flash")
+        self.assertEqual(parsed["memories"]["min_rate_limit_remaining_percent"], 0)
 
     def test_guidance_block_is_idempotent_and_preserves_existing_rules(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

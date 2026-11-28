@@ -14,9 +14,13 @@ import re
 import shutil
 import sys
 import tempfile
-import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
+
+try:
+    from .toml_compat import loads as load_toml
+except ImportError:
+    from toml_compat import loads as load_toml
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -25,10 +29,6 @@ SECTION_RE = re.compile(r"^\s*\[([^\]]+)\]\s*$")
 KEY_RE_TEMPLATE = r"^(?P<indent>\s*){key}\s*=.*$"
 GUIDANCE_START = "<!-- codex-local-memory-kit:start -->"
 GUIDANCE_END = "<!-- codex-local-memory-kit:end -->"
-
-
-def load_toml(text: str) -> dict:
-    return tomllib.loads(text)
 
 
 def section_bounds(lines: list[str], section: str) -> tuple[int, int] | None:
@@ -251,7 +251,7 @@ def main() -> int:
             args.consolidation_model,
             args.dry_run,
         )
-    except (OSError, ValueError, tomllib.TOMLDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
