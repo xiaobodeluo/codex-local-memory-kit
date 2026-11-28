@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex 第三方 API 记忆失效修复 | codex-local-memory-kit</title>
+  <meta name="description" content="修复 Codex 接第三方模型 API 后的内置记忆失效：解决 gpt-5.6-luna、gpt-5.6-terra 回退模型、DeepSeek/OpenAI 兼容网关、memories_1.sqlite 和 codex exec 本地记忆问题。">
+  <meta name="keywords" content="Codex 第三方 API 记忆, Codex 本地记忆, Codex memory not working, Codex DeepSeek memory, gpt-5.6-luna, gpt-5.6-terra, codex exec memory, codex-local-memory-kit">
+  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+  <link rel="canonical" href="https://xiaobodeluo.github.io/codex-local-memory-kit/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Codex 第三方 API 记忆失效修复">
+  <meta property="og:description" content="把 Codex 内置记忆绑定到当前第三方模型服务商，并继续使用本地 Markdown 和 SQLite。">
+  <meta property="og:url" content="https://xiaobodeluo.github.io/codex-local-memory-kit/">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #5e6873;
+      --paper: #f7f7f5;
+      --card: #ffffff;
+      --line: #d9dde1;
+      --accent: #176c5b;
+      --code: #111820;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.72 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    main { max-width: 860px; margin: 0 auto; padding: 64px 24px 96px; }
+    header { border-bottom: 1px solid var(--line); margin-bottom: 42px; padding-bottom: 30px; }
+    .eyebrow { color: var(--accent); font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { font-size: clamp(34px, 7vw, 58px); line-height: 1.15; letter-spacing: -.03em; margin: 14px 0 18px; }
+    h2 { font-size: 28px; line-height: 1.3; margin: 48px 0 16px; }
+    h3 { font-size: 20px; margin-top: 30px; }
+    p, li { color: #303942; }
+    .lead { font-size: 21px; max-width: 720px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .button {
+      display: inline-block;
+      padding: 12px 18px;
+      border: 1px solid var(--ink);
+      border-radius: 7px;
+      color: var(--ink);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .button.primary { background: var(--ink); color: white; }
+    section, .note {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin: 20px 0;
+      padding: 26px;
+    }
+    code { font-family: "Cascadia Mono", Consolas, monospace; font-size: .92em; }
+    pre {
+      background: var(--code);
+      border-radius: 9px;
+      color: #e7edf3;
+      overflow-x: auto;
+      padding: 18px;
+    }
+    .symptoms { columns: 2; column-gap: 34px; padding-left: 22px; }
+    .symptoms li { break-inside: avoid; margin-bottom: 8px; }
+    .note { border-left: 4px solid var(--accent); }
+    footer { border-top: 1px solid var(--line); color: var(--muted); margin-top: 56px; padding-top: 24px; }
+    a { color: var(--accent); }
+    @media (max-width: 620px) {
+      main { padding-top: 36px; }
+      .symptoms { columns: 1; }
+      section { padding: 21px; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Codex Local Memory Kit",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows, macOS, Linux",
+    "description": "Local memory adapter for Codex when using third-party or OpenAI-compatible model providers.",
+    "codeRepository": "https://github.com/xiaobodeluo/codex-local-memory-kit",
+    "license": "https://github.com/xiaobodeluo/codex-local-memory-kit/blob/main/LICENSE",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Codex memory troubleshooting</div>
+    <h1>Codex 接第三方 API 后，记忆失效怎么修</h1>
+    <p class="lead">如果你在搜 “Codex 第三方 API 记忆失效”“Codex 自带记忆系统不能使用”“Codex DeepSeek memory” 或 “codex exec 没有加载本地记忆”，这里就是对应的问题入口。</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/xiaobodeluo/codex-local-memory-kit/releases/tag/v0.2.0">下载 0.2.0</a>
+      <a class="button" href="https://github.com/xiaobodeluo/codex-local-memory-kit">查看源码</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>可能出现的症状</h2>
+    <ul class="symptoms">
+      <li>切换到 DeepSeek、OpenRouter 或其他 OpenAI 兼容网关后，新会话记不住项目。</li>
+      <li><code>memories_1.sqlite</code> 明明有旧数据，但新会话无法恢复。</li>
+      <li>服务商日志里出现未选择的 <code>gpt-5.6-luna</code> 或 <code>gpt-5.6-terra</code>。</li>
+      <li>记忆提取或全局归类任务持续失败。</li>
+      <li>桌面端可能还能读到摘要，但 <code>codex exec</code> 不加载记忆。</li>
+      <li>更换 coding model 后，记忆后台任务仍然报模型不支持。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>修复方法</h2>
+    <p>下载仓库后，在仓库目录运行：</p>
+    <pre><code>python scripts/install_codex_memory.py
+python scripts/check_codex_memory.py</code></pre>
+    <p>安装器会把记忆提取和归类模型绑定到当前顶层模型，启用本地记忆工具，并安装 <code>~/.codex/AGENTS.md</code> 兜底规则。修改配置前会自动备份。</p>
+    <div class="note">
+      <strong>边界：</strong>这是非官方兼容方案。它使用 Codex 公开的配置面，不修改 Codex 二进制、不拦截网络，也不修改认证信息。
+    </div>
+  </section>
+
+  <section>
+    <h2>为什么会出现这个问题</h2>
+    <p>Codex 的记忆写入分为 rollout 提取和全局归类。没有显式配置 <code>extract_model</code> 与 <code>consolidation_model</code> 时，旧版本可能选择 OpenAI 默认模型名。第三方网关没有这些模型，后台任务就会失败。</p>
+    <p>相关上游问题：<a href="https://github.com/openai/codex/issues/37009">openai/codex#37009</a>。</p>
+  </section>
+
+  <section>
+    <h2>验证是否修复</h2>
+    <pre><code>python scripts/check_codex_memory.py --json</code></pre>
+    <p>重点确认本地摘要、索引存在，SQLite 完整性为 <code>ok</code>，提取和归类模型与当前服务商一致，然后启动一个非临时的新会话测试跨会话读取。</p>
+  </section>
+
+  <footer>
+    <p><strong>Codex Local Memory Kit</strong> · MIT · <a href="https://github.com/xiaobodeluo/codex-local-memory-kit">GitHub</a> · <a href="https://github.com/xiaobodeluo/codex-local-memory-kit/releases/tag/v0.2.0">Release 0.2.0</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -15,6 +15,9 @@
 >
 > 详细排障：
 > [Codex 第三方 API 记忆失效修复](docs/codex-third-party-memory.md)。
+>
+> 独立搜索页：
+> <https://xiaobodeluo.github.io/codex-local-memory-kit/>。
 
 [English README](README.md)
 

@@ -19,6 +19,9 @@ Codex API.
 >
 > Read the focused guide:
 > [Codex third-party API memory troubleshooting](docs/codex-third-party-memory.md).
+>
+> Standalone search page:
+> <https://xiaobodeluo.github.io/codex-local-memory-kit/>.
 
 [简体中文说明](README.zh-CN.md)
 

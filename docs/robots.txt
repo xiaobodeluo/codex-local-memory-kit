@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xiaobodeluo.github.io/codex-local-memory-kit/sitemap.xml
