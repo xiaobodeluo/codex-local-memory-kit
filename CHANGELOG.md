@@ -13,6 +13,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Local memory health checker covering config, Markdown storage, and SQLite.
 - Managed `AGENTS.md` retrieval block for entry points without the app-server
   memory extension.
+- Search-oriented troubleshooting guide for Codex third-party API memory
+  failures, including the common fallback model names and local-recall symptoms.
 - Idempotent installer tests and automatic config backups.
 
 ## [0.1.0] - 2026-11-23

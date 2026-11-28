@@ -7,6 +7,15 @@
 检查和敏感信息审计。它是非官方兼容方案，不代表 Codex 的官方 API 或固定
 内部实现。
 
+> **如果你正在搜“Codex 第三方 API 记忆失效”，可以直接看这里。**
+> 这个项目处理的情况是：Codex 已配置第三方 `model_provider`，但内置记忆
+> 仍回退到 OpenAI 默认模型名，后端任务因此失败或无法跨会话恢复。方案会
+> 把记忆模型绑定到当前服务商，继续使用本地 Markdown 和 SQLite，并为没有
+> 加载 app-server 记忆扩展的入口增加 `AGENTS.md` 兜底。
+>
+> 详细排障：
+> [Codex 第三方 API 记忆失效修复](docs/codex-third-party-memory.md)。
+
 [English README](README.md)
 
 需要 Python 3.10 或更高版本，脚本只使用标准库。
@@ -20,6 +29,21 @@
 
 重点不是“把所有聊天向量化”，而是控制上下文成本：先读小摘要，再搜索稳定
 索引，只展开最相关的一至两条记录，并以实时文件和系统状态作为最终依据。
+
+## 常见搜索词与故障现象
+
+- `Codex 第三方 API 记忆失效`
+- `Codex 自带记忆系统不能使用`
+- `Codex 非 OpenAI 模型记忆`
+- `Codex DeepSeek 记忆`
+- `Codex 本地记忆`
+- `gpt-5.6-luna` 或 `gpt-5.6-terra`
+- `memories_1.sqlite` 有数据，但新会话想不起来
+- `codex exec` 没有加载本地记忆
+
+修复只使用 `config.toml`、`AGENTS.md`、本地 SQLite 和 Markdown，不修改
+Codex 二进制，也不拦截网络请求。问题背景见
+[openai/codex#37009](https://github.com/openai/codex/issues/37009)。
 
 ## 目录结构
 

@@ -10,6 +10,16 @@ specification, templates, initialization tool, integrity checker, and redaction
 audit. It is an unofficial compatibility layer, not a claim of an official
 Codex API.
 
+> **Searching for "Codex memory not working with a third-party API"?**
+> This project fixes the mismatch where Codex memory extraction and
+> consolidation fall back to OpenAI model IDs while `model_provider` points to
+> an OpenAI-compatible gateway such as DeepSeek. It keeps memory in local
+> Markdown and SQLite and adds an `AGENTS.md` fallback for entry points that do
+> not load the app-server memory extension.
+>
+> Read the focused guide:
+> [Codex third-party API memory troubleshooting](docs/codex-third-party-memory.md).
+
 [简体中文说明](README.zh-CN.md)
 
 Requires Python 3.10 or newer. The scripts use only the standard library.
@@ -31,6 +41,23 @@ This kit separates memory by cost and purpose:
 The key behavior is not retrieval-augmented generation. It is disciplined
 retrieval: load a small summary, search a stable index, open only one or two
 relevant episodes, and treat current live state as the final authority.
+
+## Codex third-party API memory failure
+
+Common symptom keywords:
+
+- `Codex third-party API memory not working`
+- `Codex memory fallback model`
+- `gpt-5.6-luna` or `gpt-5.6-terra` in a non-OpenAI provider log
+- `Codex DeepSeek memory`
+- `Codex local memory`
+- `codex exec` does not load memories
+- `memories_1.sqlite` contains old data but a new session cannot recall it
+
+The repair uses the supported `config.toml`, `AGENTS.md`, local SQLite, and
+Markdown surfaces. It does not patch the Codex binary or intercept network
+traffic. See the troubleshooting guide above and
+[openai/codex#37009](https://github.com/openai/codex/issues/37009).
 
 ## Repository layout
 
