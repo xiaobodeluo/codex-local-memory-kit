@@ -46,6 +46,36 @@ python scripts/check_memory.py --root "$HOME\codex-memory-demo"
 python scripts/audit_redactions.py "$HOME\codex-memory-demo"
 ```
 
+## 接入 Codex 内置记忆
+
+Codex 的记忆提取和全局归类在未显式配置时，可能使用与当前
+`model_provider` 不匹配的默认模型。对于第三方 OpenAI 兼容服务，应显式绑定
+本地记忆流水线使用的模型：
+
+```powershell
+python scripts/install_codex_memory.py
+python scripts/check_codex_memory.py
+```
+
+安装器会：
+
+- 启用 `features.memories` 以及本地记忆读写；
+- 将记忆提取和归类绑定到当前顶层模型；
+- 启用本地记忆专用工具，并关闭无关的 OpenAI 限额启动门槛；
+- 在 `~/.codex/AGENTS.md` 中安装受管理的本地检索规则；
+- 修改 `config.toml` 前自动创建备份。
+
+`AGENTS.md` 规则同时覆盖没有安装 app-server 记忆扩展的入口，例如当前版本
+的 `codex exec`。新会话会先读取本地摘要，再按关键词搜索 `MEMORY.md`，不再
+依赖托管记忆请求。规则同时禁止为了检查记忆状态而读取 `config.toml`、认证
+文件或环境变量。
+
+升级 Codex 后重新运行 `check_codex_memory.py --json`。本方案只使用
+`config.toml` 和 `AGENTS.md` 公开配置面，不修改 Codex 二进制，不拦截网络，
+也不修改认证信息。
+
+问题背景：[openai/codex#37009](https://github.com/openai/codex/issues/37009)。
+
 运行示例与测试：
 
 ```powershell

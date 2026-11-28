@@ -68,6 +68,38 @@ python3 scripts/check_memory.py --root "$HOME/codex-memory-demo"
 python3 scripts/audit_redactions.py "$HOME/codex-memory-demo"
 ```
 
+## Connect Codex built-in memories
+
+Codex memory extraction and consolidation inherit provider-blind fallback model
+names. With a non-OpenAI `model_provider`, that can route memory jobs to model
+IDs you did not select. Configure the local memory path explicitly:
+
+```powershell
+python scripts/install_codex_memory.py
+python scripts/check_codex_memory.py
+```
+
+The installer:
+
+- enables `features.memories` and local memory read/write;
+- binds extraction and consolidation to the active top-level model;
+- enables the dedicated local memory tools and disables the irrelevant
+  OpenAI rate-limit gate;
+- installs a managed retrieval block in `~/.codex/AGENTS.md`;
+- backs up `config.toml` before changing it.
+
+The managed `AGENTS.md` block is also the compatibility path for Codex entry
+points that do not install the app-server memory extension. It makes a new
+session read the local summary and search `MEMORY.md` instead of relying on a
+hosted memory request. It also prohibits reading `config.toml`, authentication
+stores, and environment variables merely to inspect memory state.
+
+Re-run `check_codex_memory.py --json` after a Codex upgrade. This integration
+uses the supported `config.toml` and `AGENTS.md` surfaces; it does not patch the
+Codex binary, intercept network traffic, or modify authentication.
+
+Background: [openai/codex#37009](https://github.com/openai/codex/issues/37009).
+
 Run the bundled example:
 
 ```bash
@@ -137,7 +169,8 @@ values.
 
 ## Status
 
-Version `0.1.0` is a reference implementation. The protocol is intentionally
+Version `0.2.0` is a reference implementation with a Codex configuration
+adapter. The protocol is intentionally
 small enough to inspect and adapt. See [docs/memory-protocol.md](docs/memory-protocol.md)
 for the full specification.
 
