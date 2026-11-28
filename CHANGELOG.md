@@ -16,6 +16,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Search-oriented troubleshooting guide for Codex third-party API memory
   failures, including the common fallback model names and local-recall symptoms.
 - Indexable GitHub Pages landing page and sitemap for problem-based discovery.
+- Chinese-first default README and repository presentation.
 - Idempotent installer tests and automatic config backups.
 
 ## [0.1.0] - 2026-11-23
